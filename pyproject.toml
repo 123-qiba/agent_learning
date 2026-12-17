@@ -1,0 +1,24 @@
+[project]
+name = "w1-w2-foundation"
+version = "0.1.0"
+description = "W1-W2 工程地基练习：并发查询 HN Algolia 的 CLI"
+requires-python = ">=3.12"
+
+# 生产依赖：线上运行时会 import 的包
+dependencies = [
+    "httpx>=0.27",              # 异步 HTTP 客户端
+    "pydantic>=2.6",            # 数据校验与类型
+    "pydantic-settings>=2.2",   # 从 .env / 环境变量读配置
+]
+
+# 开发依赖：只在测试 / 检查 / 调试时用，部署时 uv sync --no-dev 不会装
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.pytest.ini_options]
+# 让 pytest 把项目根目录加进 sys.path，才能 import foundation
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
