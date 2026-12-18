@@ -19,5 +19,4 @@ class Story(BaseModel):
 
 class SearchResult(BaseModel):
     hits: list[Story]
-    nbHits: int
     total: int = Field(alias="nbHits")
