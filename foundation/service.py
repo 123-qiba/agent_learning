@@ -18,14 +18,16 @@ async def search_stories(topic: str, client: ApiClient, hits_per_page: int = 20)
     return SearchResult.model_validate(raw)
 
 
-async def search_many(topics: list[str], client: ApiClient) -> dict[str, SearchResult | str]:
+async def search_many(
+    topics: list[str], client: ApiClient, hits_per_page: int = 20
+) -> dict[str, SearchResult | str]:
     """并发查询多个关键词；单个关键词失败只留错误文本，不影响其他关键词。"""
     semaphore = asyncio.Semaphore(client.settings.concurrency)
 
     async def one(topic: str) -> tuple[str, SearchResult | str]:
         async with semaphore:                      # 同时在飞的请求最多 concurrency 个
             try:
-                return topic, await search_stories(topic, client)
+                return topic, await search_stories(topic, client, hits_per_page)
             except (ApiError, ValidationError) as exc:
                 return topic, str(exc)
 

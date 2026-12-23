@@ -70,6 +70,24 @@ def test_retries_on_500_then_succeeds() -> None:
     assert len(calls) == 3
 
 
+def test_429_is_retried_then_succeeds() -> None:
+    calls: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        if len(calls) < 3:
+            # 429 通常带 Retry-After 头（这里仅作仿真，客户端暂未解析它）
+            return httpx.Response(429, json={"message": "Too Many Requests"}, headers={"Retry-After": "1"})
+        return httpx.Response(200, json={"ok": True})
+
+    async def run() -> object:
+        async with make_client(handler) as client:
+            return await client.get_json("search")
+
+    assert asyncio.run(run()) == {"ok": True}
+    assert len(calls) == 3        # 429、429、200：共试 3 次才成功
+
+
 def test_gives_up_after_max_retries() -> None:
     calls: list[httpx.Request] = []
 
