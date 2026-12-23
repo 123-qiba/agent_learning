@@ -29,11 +29,15 @@ def test_story_optional_fields() -> None:
     # TODO-3：没传 points 时，它应该是多少？（你给的点数默认值是什么）
 
 
-def test_story_rejects_missing_required_field() -> None:
+def test_story_rejects_missing_objectID_field() -> None:
     with pytest.raises(ValidationError):
         # 少了 title —— 应该在这里抛 ValidationError
-        Story.model_validate({"points": 10})
+        Story.model_validate({"objectID": 10})
 
+def test_story_rejects_missing_title_field() -> None:
+    with pytest.raises(ValidationError):
+        # 少了 title —— 应该在这里抛 ValidationError
+        Story.model_validate({"title": 10})
 
 def test_search_result_wraps_hits() -> None:
     result = SearchResult.model_validate(
